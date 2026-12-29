@@ -9,46 +9,56 @@ type Item = {
 
 const form = document.querySelector<HTMLFormElement>("#add-user-form");
 
-const name = document.querySelector<HTMLInputElement>("#name");
-const email = document.querySelector<HTMLInputElement>("#email");
+const nameInput = document.querySelector<HTMLInputElement>("#name");
+
+const emailInput = document.querySelector<HTMLInputElement>("#email");
+
 const users = document.querySelector<HTMLDivElement>("#user-list");
 
 const userList: Item[] = loadUsers();
 
 userList.forEach(addUser);
 
-form?.addEventListener("submit", (e) => {
-  e.preventDefault();
+form?.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-  if (!name?.value.trim() || !email?.value.trim()) return;
+  if (!nameInput || !emailInput) return;
+
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim();
+
+  if (!name || !email) return;
 
   const userItem: Item = {
     id: uuidv4(),
-    name: name.value,
-    email: email.value,
+    name,
+    email,
   };
 
   userList.push(userItem);
 
+  if (!saveUsers()) {
+    userList.pop();
+    return;
+  }
+
   addUser(userItem);
 
-  saveUsers();
-
-  name.value = "";
-  email.value = "";
+  form.reset();
 });
 
-function addUser(item: Item) {
+function addUser(item: Item): void {
+  if (!users) return;
+
   const container = document.createElement("div");
+
   const nameElement = document.createElement("p");
   const emailElement = document.createElement("p");
 
-  nameElement.append(item.name);
-  emailElement.append(item.email);
+  nameElement.textContent = item.name;
+  emailElement.textContent = item.email;
 
   container.append(nameElement, emailElement);
-
-  users?.append(container);
 
   container.classList.add(
     "p-6",
@@ -57,16 +67,46 @@ function addUser(item: Item) {
     "text-center",
     "text-slate-200",
   );
+
+  users.append(container);
 }
 
-function saveUsers() {
-  localStorage.setItem("items", JSON.stringify(userList));
+function saveUsers(): boolean {
+  try {
+    localStorage.setItem("items", JSON.stringify(userList));
+    return true;
+  } catch {
+    window.alert("Unable to save user data in this browser.");
+    return false;
+  }
+}
+
+function isItem(value: unknown): value is Item {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const item = value as Record<string, unknown>;
+
+  return (
+    typeof item.id === "string" &&
+    typeof item.name === "string" &&
+    typeof item.email === "string"
+  );
 }
 
 function loadUsers(): Item[] {
-  const data = localStorage.getItem("items");
+  try {
+    const data = localStorage.getItem("items");
 
-  if (data === null) return [];
+    if (data === null) return [];
 
-  return JSON.parse(data);
+    const parsedData: unknown = JSON.parse(data);
+
+    if (!Array.isArray(parsedData)) return [];
+
+    return parsedData.filter(isItem);
+  } catch {
+    return [];
+  }
 }
