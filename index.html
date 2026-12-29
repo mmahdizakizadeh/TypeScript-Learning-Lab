@@ -3,27 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TS Crash Course</title>
+    <title>TypeScript Learning Lab</title>
   </head>
   <body class="bg-slate-900">
     <div id="app">
       <form
-        action=""
         id="add-user-form"
         class="flex flex-col gap-5 max-w-xl p-6 my-10 mx-auto bg-slate-800 rounded-md"
       >
+        <label for="name" class="text-slate-200"> Name </label>
+
         <input
           type="text"
-          placeholder="Name"
           id="name"
+          placeholder="Enter your name"
+          autocomplete="name"
+          required
           class="p-2 bg-slate-600 text-slate-300 outline-none rounded-md"
         />
+
+        <label for="email" class="text-slate-200"> Email </label>
+
         <input
-          type="text"
-          placeholder="Email"
+          type="email"
           id="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+          required
           class="p-2 bg-slate-600 text-slate-300 outline-none rounded-md"
         />
+
         <button
           type="submit"
           class="p-2 bg-slate-900 text-slate-100 rounded-md"
@@ -31,9 +40,11 @@
           Add User
         </button>
       </form>
+
       <div
         id="user-list"
-        class="flex-wrap justify-center max-w-xl mx-auto my-10 gap-5"
+        class="flex flex-wrap justify-center max-w-xl mx-auto my-10 gap-5"
+        aria-live="polite"
       ></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
